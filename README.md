@@ -1,30 +1,20 @@
 # Whalelet
 
-Whalelet means “little whale” and takes its name from Xiaojing (小鲸), the project's first character.
+Whalelet 的公开内容是**离线脚本演示 + 设计说明**。演示里的制图师 Mallow Quill 会记住你收集纸地图的偏好，在空闲时读一张虚构岛屿卡片，再把这条观察带回聊天。
 
-A local AI companion framework showcase and architecture reference. The offline demo follows Mallow Quill, a fictional mapmaker who archives imaginary islands. It runs a scripted scene that shows how a companion can keep one identity across conversations and background activities.
+## 运行演示
 
-## Run the scene
-
-Use Node.js 22.13 or newer. The demo uses the Node.js standard library and runs offline without installation or credentials.
+用符合 [运行要求](package.json) 的 Node.js 执行以下命令。演示只用标准库，可以离线运行。
 
 ```sh
 node demo.mjs
 node --test demo.test.mjs
 ```
 
-Watch a simulated message enter the companion's context, then see a mock transport acknowledge a reply. An idle heartbeat gives Mallow a chance to browse a simulated phone card. The next message draws on both the earlier conversation and the observed card. The demo prints the source of each memory and the final delivery state.
+终端会显示消息和观察的来源、角色记下的内容，以及回复的模拟回执。角色、对话、卡片和回执都是虚构数据，回复与活动选择由脚本决定。
 
-## Architecture
+## 阅读代码
 
-- **One character across surfaces.** The character card, conversation, memories and activity state belong to the same companion.
-- **One pipeline for incoming information.** User messages and observations use the same event shape and retain their origin. Only attributed user text becomes a claim about the user. Observations remain available as observations.
-- **Heartbeat opportunities.** An idle heartbeat lets the character choose whether to browse or rest. A pending message takes priority, and a finished activity leaves a record that later conversation can use.
-- **Autonomous browsing as a capability.** The full framework design treats phone browsing as one way for the character to gather observations. This demo uses an in-memory phone adapter that returns a fictional card, so the flow can be studied without a device.
-- **Delivery evidence.** A proposed reply enters conversation history once the transport acknowledges it. The tests cover accepted and unconfirmed delivery states.
+[架构说明](ARCHITECTURE.md)介绍完整系统的角色队列与交付账本，以及私有服务入口从 4,067 行缩到 540 行的经验。公开脚本的运行路径见[演示入口](demo.mjs)、[角色回合](companion.mjs)和[交付账本](delivery.mjs)。
 
-The reply generator and activity choice are deterministic. Everything in the demo is synthetic, including the character, dialogue, phone content and delivery receipts. The showcase is updated at milestones.
-
-**Author** Waller-Shaun（喝水也发胖）
-
-See [the MIT license](LICENSE) and the [third-party notices](THIRD-PARTY-NOTICES.md).
+[MIT 许可](LICENSE) · [第三方声明](THIRD-PARTY-NOTICES.md)
