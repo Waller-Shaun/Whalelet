@@ -1,4 +1,4 @@
-export function createDeliveryLedger(send) {
+export function createDeliveryLedger(characterId, send) {
   const entries = [];
   return {
     entries,
@@ -6,7 +6,7 @@ export function createDeliveryLedger(send) {
       const existing = entries.find(entry => entry.inReplyTo === inReplyTo);
       if (existing) return existing;
 
-      const entry = { inReplyTo, status: 'unconfirmed' };
+      const entry = { characterId, inReplyTo, status: 'unconfirmed' };
       entries.push(entry);
       if (send(text)) entry.status = 'accepted';
       return entry;

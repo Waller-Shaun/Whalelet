@@ -1,36 +1,64 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { createCompanion, runDemo } from './demo.mjs';
-import { createRole } from './companion.mjs';
+import { createRole, seasideMessage, weekendQuestion } from './companion.mjs';
 import { createDeliveryLedger } from './delivery.mjs';
 
-test('conversation and simulated browsing share one character with attributed memories', () => {
+test('Xiaojing remembers what you said separately from what she read on the simulated phone', () => {
   const state = runDemo();
-  assert.equal(state.character.id, 'mallow-quill');
-  assert.deepEqual(state.memories.map(({ kind, origin }) => [kind, origin]), [
-    ['user-statement', 'user'], ['observation', 'fictional-card'],
+  assert.equal(state.character.id, 'xiaojing');
+  assert.equal(state.character.name, '小鲸');
+  assert.deepEqual(state.memories, [
+    { kind: 'user-statement', origin: 'user', eventId: 1, text: '我喜欢在海边听浪。' },
+    { kind: 'observation', origin: 'fictional-phone-note', eventId: 3, text: '退潮后，沙滩上的小水洼里能看见白云。' },
   ]);
-  for (const memory of state.memories) assert.equal(memory.text, state.events[memory.eventId - 1].text);
-  assert.match(state.history.at(-1).text, /paper-map collection: The clockwork island/);
-  assert.deepEqual(state.deliveries.map(({ status }) => status), ['accepted', 'accepted']);
+  for (const { eventId, origin, text } of state.memories) {
+    assert.deepEqual(state.events[eventId - 1], { id: eventId, origin, text });
+  }
+  assert.deepEqual(state.activities, [{ kind: 'browse', eventId: 3 }]);
+  assert.deepEqual(state.history.map(event => event.id), [1, 2, 4, 5]);
+  assert.match(state.history.at(-1).text, /去海边听浪.*手机上看到一条笔记/);
+  assert.ok(state.history.at(-1).text.includes(state.memories[1].text));
+  assert.deepEqual(state.deliveries, [
+    { characterId: 'xiaojing', inReplyTo: 1, status: 'accepted' },
+    { characterId: 'xiaojing', inReplyTo: 4, status: 'accepted' },
+  ]);
 });
 
 test('an incoming message takes priority and completed browsing can be followed by rest', () => {
   const companion = createCompanion();
-  companion.receive('I collect paper maps.');
+  assert.equal(companion.heartbeat(), 'rest');
+  companion.receive(seasideMessage);
   assert.equal(companion.heartbeat(), 'deferred');
   assert.equal(companion.state.activities.length, 0);
   companion.reply();
   assert.equal(companion.heartbeat(), 'browsed');
   assert.equal(companion.heartbeat(), 'rest');
   assert.equal(companion.state.activities.length, 1);
+  assert.equal(companion.state.deliveries.length, 1);
+});
+
+test('the note only comes up after browsing and on a related question', () => {
+  const companion = createCompanion();
+  companion.receive(seasideMessage);
+  companion.reply();
+  companion.receive(weekendQuestion);
+  companion.reply();
+  assert.doesNotMatch(companion.state.history.at(-1).text, /笔记/);
+  companion.heartbeat();
+  companion.receive('我刚听了一首歌。');
+  companion.reply();
+  assert.doesNotMatch(companion.state.history.at(-1).text, /笔记/);
+  companion.receive(weekendQuestion);
+  companion.reply();
+  assert.match(companion.state.history.at(-1).text, /笔记/);
 });
 
 test('an unconfirmed reply leaves a receipt without adding a companion turn', () => {
   const companion = createCompanion({ acknowledge: false });
-  companion.receive('I collect paper maps.');
+  companion.receive(seasideMessage);
   assert.equal(companion.reply(), 'unconfirmed');
-  assert.deepEqual(companion.state.deliveries, [{ inReplyTo: 1, status: 'unconfirmed' }]);
+  assert.deepEqual(companion.state.deliveries, [{ characterId: 'xiaojing', inReplyTo: 1, status: 'unconfirmed' }]);
   assert.deepEqual(companion.state.history.map(({ origin }) => origin), ['user']);
 });
 
@@ -44,20 +72,20 @@ test('a reply and heartbeat wait for an active role turn to finish', () => {
       return true;
     },
   });
-  role.receive('I collect paper maps.');
+  role.receive(seasideMessage);
   assert.equal(role.reply(), 'accepted');
   assert.deepEqual(role.state.activities, []);
 });
 
 test('the ledger records an attempt and never submits it again while unconfirmed', () => {
   const sent = [];
-  const ledger = createDeliveryLedger(text => {
-    assert.deepEqual(ledger.entries, [{ inReplyTo: 'fictional-note', status: 'unconfirmed' }]);
+  const ledger = createDeliveryLedger('xiaojing', text => {
+    assert.deepEqual(ledger.entries, [{ characterId: 'xiaojing', inReplyTo: 1, status: 'unconfirmed' }]);
     sent.push(text);
     return false;
   });
-  const receipt = ledger.submit('fictional-note', 'A tide chart');
+  const receipt = ledger.submit(1, '一起去听浪吧。');
   assert.equal(receipt.status, 'unconfirmed');
-  assert.equal(ledger.submit('fictional-note', 'A different chart'), receipt);
-  assert.deepEqual(sent, ['A tide chart']);
+  assert.equal(ledger.submit(1, '再去看云。'), receipt);
+  assert.deepEqual(sent, ['一起去听浪吧。']);
 });
