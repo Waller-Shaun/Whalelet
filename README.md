@@ -8,13 +8,19 @@ Whalelet 意为 *little whale*，名字来自项目的第一个角色「小鲸�
 
 ## 两次对话之间发生了什么？
 
-演示里的[小鲸](examples/xiaojing.json)是一只好奇、爱聊天的小鲸鱼。
+演示里的[小鲸](examples/xiaojing.json)是一只好奇、爱聊天的小鲸鱼。你先在聊天窗口遇到她。
 
 > **你**　我喜欢在海边听浪。
 >
 > **小鲸**　我也喜欢。浪一来一回，像大海在呼吸。
+>
+> **你**　你最近看到什么好玩的了吗？
+>
+> **小鲸**　还没有呢，最近没去逛过。你有想让我看的吗？
 
 聊天停下来后，一次空闲「心跳」让小鲸有机会选件事做。她想起你说过喜欢听浪，就在模拟手机上翻了翻海边的笔记。她读到一条有趣的发现，先记了下来，没打扰你。
+
+后来，你换到桌面上问她。
 
 > **你**　周末想出去走走，去哪儿好呢？
 >
@@ -22,7 +28,19 @@ Whalelet 意为 *little whale*，名字来自项目的第一个角色「小鲸�
 
 小鲸分得清，喜欢听浪是**你说的**，水洼里的白云是**她在笔记里看到的**。每次回复都有一条模拟发送回执，确认的是发送接口已接受这条回复，不能据此判断你是否已读。
 
-这张角色卡、对话、手机笔记和回执都是为演示虚构的。脚本预先写好了回复和活动选择，不调用模型、不连接手机，也不会发送真实消息。
+这张角色卡、对话、手机笔记和回执都是为演示虚构的。脚本预先写好了回复和活动选择，不调用模型、不连接手机，也不会发送真实消息。「聊天窗口」和「桌面」在这里只是两个入口标签，不会真的打开窗口。
+
+## 完整系统能做什么？
+
+完整系统里也有一个角色，下面的「她」指的是这个角色，不是按脚本说话的小鲸。这些功能已经在作者自己的电脑和手机上运行，公开仓库里没有这部分代码。
+
+- **聊天。** 在手机和桌面上都能找她聊，她记得同一段经历。获得允许后，也能在群里说话。
+- **看和听。** 看图片，也看短视频里截取的画面。语音会先转成文字，她再理解。你共享屏幕时，还能陪你一起看。
+- **表达。** 发文字、表情、图片和语音。
+- **记忆。** 记住你说过的事，翻找以前的对话，回想一起看过的东西。
+- **自己找事做。** 空闲时可以刷手机、读笔记、写点东西、画画，也可以休息，或者主动来找你。
+- **创作。** 写随想和故事，画画，每周可以做一页手账。
+- **由你决定边界。** 主动联系、公开互动、群聊发言都有各自的开关，在工作台（本机的管理页面）里可以查看和调整。
 
 ## 运行演示
 
@@ -33,21 +51,31 @@ node demo.mjs              # 运行演示
 node --test demo.test.mjs  # 运行测试
 ```
 
-终端会按顺序显示对话和笔记。你可以用事件编号对照两条记忆的来源，以及每条回执对应的来信。
+终端会按顺序显示对话和笔记，最后列出心跳前后的两份材料，也就是每次回复前准备交给模型的内容。你可以用事件编号对照两条记忆的来源，以及每条回执对应的来信。
 
-## 五个设计要点
+## 设计要点
+
+下面几条，演示里能看到简化版。
 
 - **换个窗口也能接着聊。** 身份、记忆和手头的事都跟着角色走。
+- **只告诉她事实。** 每次回复前，她拿到的是发生过什么、能做什么、不能做什么。没逛过，材料里就写「没有记录」，所以演示里的小鲸会说「还没有呢」。说什么、怎么说，由角色决定。
 - **记住信息从哪来。** 消息和观察按同一种格式记录，标明哪些是你说的，哪些是角色自己看到的。
 - **有新消息就先回应。** 空闲时，系统通过「心跳」给角色一次选择的机会。它可以探索，也可以休息。
 - **把新发现留给下次聊天。** 角色可以自主浏览资料，记下感兴趣的细节，等聊到相关话题时再提起。
-- **收到确认才记为已发。** 结果不明时，系统保留记录等待核对，避免重复发送。
+- **收到确认才记为已发。** 结果不明时先保留记录，不当作已发，也尽量避免重复发送。
 
-想跟着故事读代码，可以从[演示入口](demo.mjs)看起，再看[角色怎样处理消息](companion.mjs)和[如何核对发送结果](delivery.mjs)。
+还有两处设计只在完整系统里有，设计说明里写了具体做法。
+
+- **[把发送结果分成三种](ARCHITECTURE.md#发送结果分三种)。** 已成功、明确失败和不明确，各有各的处理办法。
+- **[做手账时各管一半](ARCHITECTURE.md#每周手账和年终回顾)。** 角色负责挑内容、写小句，程序负责核对和排版，贴上去的东西必须真的有过。
+
+想跟着故事读代码，可以从[演示入口](demo.mjs)看起，再看[角色怎样整理材料、处理消息](companion.mjs)和[如何核对发送结果](delivery.mjs)。
 
 ## In English
 
-Whalelet is a local AI companion framework. One character remembers experiences across chats, desktop interactions and background activities. In this scripted offline demo, Xiaojing (小鲸), a curious little whale, remembers that you like listening to the waves. She reads a note on a simulated phone and brings it up when you ask about weekend plans. The demo tracks where each memory came from and shows simulated delivery receipts. All demo data is synthetic.
+Whalelet is a local AI companion framework. One character remembers experiences across chats, desktop interactions and background activities. In this scripted offline demo, Xiaojing (小鲸), a curious little whale, remembers that you like listening to the waves. Asked in the chat window what she has seen lately, she says nothing yet, because nothing is on record. She then reads a note on a simulated phone and brings it up when you ask about weekend plans on the desktop. The demo tracks where each memory came from, prints the facts, abilities and boundaries a model would receive, and shows simulated delivery receipts. Replies are scripted and no model is called. All demo data is synthetic.
+
+The full system runs on the author's own computer and phone and is not included here. Its character can chat on both, speak in group chats when allowed, look at images and frames from short videos, work from speech transcripts, and send stickers, images and voice. It can also recall past conversations and spend quiet time browsing, writing, drawing, resting or reaching out, with separate switches for proactive contact, public interactions and group chat.
 
 **Author** Waller-Shaun（喝水也发胖）
 
