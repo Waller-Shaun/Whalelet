@@ -6,10 +6,11 @@ Whalelet 意为 *little whale*，名字来自项目的第一个角色「小鲸�
 
 **这个公开仓库只提供离线演示和[设计说明](ARCHITECTURE.md)，不包含完整系统。**
 
-想了解完整系统，可以从这两个问题读起。
+想了解完整系统，可以从这三个问题读起。
 
 - [心跳](HEARTBEAT.md) · 没在聊天的时候，她在做什么？
 - [记忆](MEMORY.md) · 她怎么分清你说过的话和自己看到的事？
+- [桌宠](PET.md) · 她怎么挑窗沿坐，「吃掉」的文件去了哪里？
 
 ## 两次对话之间发生了什么？
 
@@ -37,16 +38,24 @@ Whalelet 意为 *little whale*，名字来自项目的第一个角色「小鲸�
 
 ## 完整系统能做什么？
 
-完整系统里也有一个角色，下面的「她」指的是这个角色，不是按脚本说话的小鲸。这些功能已经在作者自己的电脑和手机上运行，公开仓库里没有这部分代码。
+下面的「她」是作者在自己电脑和手机上使用的角色。公开仓库只演示部分思路，运行演示不会出现桌宠。
 
 - **聊天。** 在手机和桌面上都能找她聊，她记得同一段经历。获得允许后，也能在群里说话。
-- **桌宠。** 她可以坐在窗口上沿。点她能打开聊天，也可以让她陪你专注 25 或 50 分钟。
+- **[桌宠](PET.md)。** 把她放到窗口上沿，她会坐在那里。点她可以打开聊天。
 - **看和听。** 看图片，也看短视频里截取的画面。语音会先转成文字，她再理解。你共享屏幕时，还能陪你一起看。
-- **表达。** 发文字、表情、图片和语音。
+- **表达。** 除了发文字、图片和语音，她还会自己画一张蜡笔小画，当表情发给你。
 - **记忆。** 记住你说过的事，翻找以前的对话，回想一起看过的东西。
 - **自己找事做。** 空闲时可以刷手机、读笔记、写点东西、画画，也可以休息，或者主动来找你。
 - **创作。** 写随想和故事，画画，每周可以做一页手账。
 - **由你决定边界。** 主动联系、公开互动、群聊发言都有各自的开关，在工作台（本机的管理页面）里可以查看和调整。
+
+**还在试用**，下面这些已经写进程序，日常使用的效果还没逐项确认。
+
+- **桌上的动静。** 她用不同的动作告诉你，她在聊天、写作，还是刚画完画。闲下来，她会慢慢散步，自己找个窗沿坐。让她陪你专注 25 或 50 分钟，她就停下来，身旁显示倒计时。
+- **「吃掉」文件。** 把一个本地文件拖到她身上，停满一秒，看到回收提示再松手，程序才会尝试把文件放进回收站。拖走就取消。
+- **日子和约定。** 她可以记下每年的纪念日和约好见面的日子。临近时，聊天或心跳里有机会想起来，不能保证准点提醒。
+- **桌面看图。** 开启看图后，可以把图片发到桌面聊天窗口，和她聊图里的细节。
+- **听声音。** 除了把说话声转成文字，程序还会在本机试着辨认音乐和笑声。声音很短或很轻时，可能漏听。
 
 ## 运行演示
 
@@ -82,6 +91,8 @@ node --test demo.test.mjs  # 运行测试
 Whalelet is a local AI companion framework. One character remembers experiences across chats, desktop interactions and background activities. In this scripted offline demo, Xiaojing (小鲸), a curious little whale, remembers that you like listening to the waves. Asked in the chat window what she has seen lately, she says nothing yet, because nothing is on record. She then reads a note on a simulated phone and brings it up when you ask about weekend plans on the desktop. The demo tracks where each memory came from, prints the facts, abilities and boundaries a model would receive, and shows simulated delivery receipts. Replies are scripted and no model is called. All demo data is synthetic.
 
 The full system runs on the author's own computer and phone and is not included here. Its character can chat on both, speak in group chats when allowed, look at images and frames from short videos, work from speech transcripts, and send stickers, images and voice. It can also recall past conversations and spend quiet time browsing, writing, drawing, resting or reaching out, with separate switches for proactive contact, public interactions and group chat.
+
+She can also sit on a window edge, draw her own crayon stickers and make a weekly scrapbook. Features still in trial include activity cues, walks, choosing a perch, focus timers, sending a dropped file to the Recycle Bin, recalling dates and plans, discussing pictures in desktop chat and picking up music or laughter. The [desktop pet guide](PET.md) explains the design in Chinese. The public demo runs in a terminal and leaves your files alone.
 
 **Author** Waller-Shaun（喝水也发胖）
 
